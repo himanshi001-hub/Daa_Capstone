@@ -5,103 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Huffman Compression Dashboard</title>
 <style>
-    :root {
+  :root {
     --primary: #3a6f8f;
     --primary-dark: #2d5a75;
     --accent: #e0a43a;
+    --success: #2e9e6a;
     --dark: #1d2733;
     --bg: #f0f4f8;
     --card: #ffffff;
     --text: #1d2733;
     --muted: #6b7785;
     --border: #dfe6ee;
+    --code-bg: #0f1b26;
     --radius: 12px;
     --shadow: 0 4px 14px rgba(29, 39, 51, 0.08);
     --shadow-hover: 0 8px 24px rgba(29, 39, 51, 0.14);
-    }
+  }
 
-    * { box-sizing: border-box; }
+  body.dark {
+    --bg: #0e1620;
+    --card: #17222e;
+    --text: #e6edf3;
+    --dark: #e6edf3;
+    --muted: #8b98a6;
+    --border: #263445;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
 
-    body {
+  * { box-sizing: border-box; }
+
+  body {
     margin: 0;
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    }
+    transition: background 0.3s, color 0.3s;
+  }
 
-    
-    header {
-    background: linear-gradient(135deg, var(--dark) 0%, #2c3e50 60%, var(--primary) 100%);
+
+  header {
+    background: linear-gradient(135deg, #1d2733 0%, #2c3e50 60%, var(--primary) 100%);
     color: #fff;
     padding: 28px 32px;
     border-bottom: 5px solid var(--accent);
     box-shadow: var(--shadow);
-    }
-    header h1 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    }
-    header p {
-    margin: 6px 0 0;
-    color: #c9d4de;
-    font-size: 14px;
-    }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { margin: 6px 0 0; color: #c9d4de; font-size: 14px; }
 
-    
-    main {
+  .theme-toggle {
+    margin: 0;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+  .theme-toggle:hover { background: rgba(255, 255, 255, 0.22); }
+
+
+  main {
     padding: 28px 32px;
     display: grid;
     gap: 22px;
     max-width: 1400px;
     margin: 0 auto;
-    }
+  }
 
-    
-    .panel {
+  .panel {
     background: var(--card);
     border-radius: var(--radius);
     padding: 22px;
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
-    transition: box-shadow 0.25s ease;
-    }
-    .panel:hover { box-shadow: var(--shadow-hover); }
+    transition: box-shadow 0.25s ease, background 0.3s;
+    min-width: 0;
+  }
+  .panel:hover { box-shadow: var(--shadow-hover); }
 
-    .panel h2 {
+  .panel h2 {
     margin: 0 0 14px;
     font-size: 18px;
     font-weight: 600;
     color: var(--dark);
     padding-bottom: 10px;
-    border-bottom: 2px solid var(--bg);
-    }
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
-    
-    textarea {
+
+  textarea {
     width: 100%;
     min-height: 130px;
     padding: 14px;
     font-family: inherit;
     font-size: 14px;
     color: var(--text);
-    background: #fafcfe;
+    background: var(--card);
     border: 2px solid var(--border);
     border-radius: 8px;
     resize: vertical;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-    textarea:focus {
+  }
+  textarea:focus {
     outline: none;
     border-color: var(--primary);
-    background: #fff;
     box-shadow: 0 0 0 4px rgba(58, 111, 143, 0.15);
-    }
+  }
 
-    
-    button {
+  .btn {
     margin-top: 12px;
     margin-right: 8px;
     padding: 11px 24px;
@@ -113,27 +136,30 @@
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 3px 8px rgba(58, 111, 143, 0.3);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s;
-    }
-    button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(58, 111, 143, 0.35);
-    }
-    button:active { transform: translateY(0); }
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(58, 111, 143, 0.35); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary { background: linear-gradient(135deg, #8a96a3, #6b7785); box-shadow: 0 3px 8px rgba(107, 119, 133, 0.3); }
+  .btn.small { padding: 5px 12px; font-size: 13px; margin: 0; box-shadow: none; }
+  .btn.copied { background: linear-gradient(135deg, var(--success), #237a52); }
 
-    
-    button[style] {
-    background: linear-gradient(135deg, #8a96a3, #6b7785) !important;
-    box-shadow: 0 3px 8px rgba(107, 119, 133, 0.3);
-    }
+  .sort-select {
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+  }
 
-    
-    .cards {
+  .cards {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 18px;
-    }
-    .card {
+  }
+  .card {
     background: var(--card);
     border-radius: var(--radius);
     padding: 20px;
@@ -141,44 +167,84 @@
     border: 1px solid var(--border);
     border-top: 4px solid var(--primary);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-hover);
-    }
-    .card:nth-child(3) { border-top-color: #2e9e6a; }  
-    .card:nth-child(4) { border-top-color: var(--accent); }
-    .card small {
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .card.c-green { border-top-color: var(--success); }
+  .card.c-amber { border-top-color: var(--accent); }
+  .card.c-purple { border-top-color: #8e6bd1; }
+  .card.c-red { border-top-color: #d9534f; }
+  .card small {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     font-weight: 600;
-    }
-    .card .val {
-    font-size: 30px;
+  }
+  .card .val {
+    font-size: 28px;
     font-weight: 700;
     margin-top: 8px;
     color: var(--dark);
     font-variant-numeric: tabular-nums;
-    }
+  }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    
-    .two {
+
+  .graph-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .chart-box {
+    position: relative;
+    width: 100%;
+    height: 300px;
+  }
+  .chart-box canvas { display: block; width: 100%; height: 100%; }
+  .chart-title { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .verify {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .verify div {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .verify b { display: block; color: var(--text); font-size: 16px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  
+  .two {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px;
-    }
+  }
 
-    
-    .bar-row {
+  .bar-row {
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 8px 0;
     font-size: 14px;
-    }
-    .bar-label {
+  }
+  .bar-label {
     width: 52px;
     text-align: center;
     font-family: Consolas, "Courier New", monospace;
@@ -187,55 +253,44 @@
     padding: 3px 0;
     font-weight: 600;
     flex-shrink: 0;
-    }
-    .bar {
+  }
+  .bar {
     height: 18px;
     background: linear-gradient(90deg, var(--primary), #5b9bc0);
     border-radius: 4px;
     min-width: 4px;
     transition: width 0.5s ease;
-    }
-    .bar-row span:last-child {
-    color: var(--muted);
-    font-weight: 600;
-    min-width: 30px;
-    }
+  }
+  .bar-row > span:last-child { color: var(--muted); font-weight: 600; min-width: 30px; }
 
-    
-    table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    }
-    th, td {
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    }
-    th {
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th {
     color: var(--muted);
     font-weight: 600;
     text-transform: uppercase;
     font-size: 12px;
     letter-spacing: 0.5px;
-    background: #f7f9fb;
-    }
-    tbody tr:hover { background: #f5f9fc; }
-    td code {
-    background: #eef4f9;
-    color: var(--primary-dark);
+    background: var(--bg);
+  }
+  tbody tr:hover { background: rgba(58, 111, 143, 0.06); }
+  td code {
+    background: var(--bg);
+    color: var(--primary);
     padding: 2px 8px;
     border-radius: 5px;
     font-family: Consolas, "Courier New", monospace;
-    }
+  }
 
-    
-    code.bits {
+ 
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  code.bits {
     display: block;
     word-break: break-all;
     font-family: Consolas, "Courier New", monospace;
     font-size: 13px;
-    background: #0f1b26;
+    background: var(--code-bg);
     color: #7ee2a8;
     padding: 16px;
     border-radius: 8px;
@@ -243,119 +298,228 @@
     overflow: auto;
     line-height: 1.6;
     white-space: pre-wrap;
-    }
+  }
+  code.decoded-out { color: #f2e6c9; }
 
-    
-    .note {
+  .match {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .match.ok { background: rgba(46, 158, 106, 0.15); color: var(--success); }
+  .match.bad { background: rgba(217, 83, 79, 0.15); color: #d9534f; }
+
+  .note {
     background: linear-gradient(90deg, #fff7e3, #fffdf6);
     border-left: 5px solid var(--accent);
     padding: 14px 16px;
     border-radius: 8px;
     font-size: 14px;
-    }
+    color: #1d2733;
+  }
+  body.dark .note { background: linear-gradient(90deg, #3a2f18, #2a2414); color: var(--text); }
 
-    
-    @media (max-width: 1000px) {
-    .cards { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 800px) {
+
+  @media (max-width: 1200px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 1000px) {
+    .graph-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
     .two { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-    main { padding: 18px 14px; }
-    header { padding: 22px 18px; }
+  }
+  @media (max-width: 600px) {
+    main { padding: 16px 12px; gap: 16px; }
+    header { padding: 20px 16px; }
     header h1 { font-size: 22px; }
-    .cards { grid-template-columns: 1fr; }
-    .card .val { font-size: 24px; }
-    }
+    .panel { padding: 16px; }
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { padding: 14px; }
+    .card .val { font-size: 22px; }
+    .verify { grid-template-columns: 1fr; }
+    .chart-box { height: 260px; }
+    .btn { width: 100%; margin-right: 0; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Huffman File Compression</h1>
-  <p>Frequency analysis → Huffman tree → binary codes → encode → decode</p>
+  <div>
+    <h1>Huffman File Compression</h1>
+    <p>Frequency analysis → Huffman tree → binary codes → encode → decode</p>
+  </div>
+  <button class="btn theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 Dark mode</button>
 </header>
 
 <main>
 
+  
   <div class="panel">
     <h2>1. Input text</h2>
-    <textarea id="input">Huffman coding assigns shorter binary codes to frequent characters and longer codes to rare characters. This makes the overall file smaller.</textarea>
-    <button onclick="run()">Compress & Analyse</button>
-    <button onclick="loadFile()" style="background:#6b7785">Load .txt file</button>
+    <textarea id="input">Huffman coding is a lossless data compression algorithm. It assigns shorter binary codes to characters that appear frequently and longer binary codes to characters that appear rarely. As a result, the total number of bits needed to store the file is reduced.
+
+This technique was developed by David A. Huffman in 1952 while he was a graduate student at MIT. Today it is widely used in file formats such as ZIP, GZIP, and JPEG, and it forms the basis of many modern compression tools.
+
+Compression works best on text that has repeated characters, such as English sentences, source code, and log files. Random data usually does not compress well.</textarea>
+    <button class="btn" onclick="run()">Compress & Analyse</button>
+    <button class="btn secondary" onclick="loadFile()">Load .txt file</button>
     <input type="file" id="file" accept=".txt" style="display:none" onchange="readFile(event)">
   </div>
 
+
   <div class="cards">
-    <div class="card"><small>Original size</small><div class="val" id="origSize">-</div></div>
-    <div class="card"><small>Compressed size</small><div class="val" id="compSize">-</div></div>
-    <div class="card"><small>Space saved</small><div class="val" id="saved">-</div></div>
-    <div class="card"><small>Round-trip check</small><div class="val" id="check">-</div></div>
+    <div class="card"><small>Original size</small><div class="val" id="origSize">-</div><div class="sub" id="origSub">bytes (UTF-8)</div></div>
+    <div class="card c-green"><small>Compressed size</small><div class="val" id="compSize">-</div><div class="sub" id="compSub">bytes</div></div>
+    <div class="card c-amber"><small>Space saved</small><div class="val" id="saved">-</div><div class="sub">vs original</div></div>
+    <div class="card c-purple"><small>Compression ratio</small><div class="val" id="ratio">-</div><div class="sub">original : compressed</div></div>
+    <div class="card c-red"><small>Round-trip check</small><div class="val" id="check">-</div><div class="sub">decoded == input</div></div>
+  </div>
+
+ 
+  <div class="panel">
+    <h2>2. Size analysis</h2>
+    <div class="graph-grid">
+      <div>
+        <p class="chart-title">Compressed file breakdown</p>
+        <div class="chart-box"><canvas id="donut"></canvas></div>
+      </div>
+      <div>
+        <p class="chart-title">Size comparison</p>
+        <div class="chart-box"><canvas id="sizeGraph"></canvas></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#6b7785"></i>Original file</span>
+      <span><i style="background:#3a6f8f"></i>Encoded data</span>
+      <span><i style="background:#e0a43a"></i>Header + length</span>
+      <span><i style="background:#2e9e6a"></i>Compressed file</span>
+    </div>
+    <div class="verify">
+      <div>Original bytes (actual)<b id="vOrig">-</b></div>
+      <div>Header + length + payload<b id="vComp">-</b></div>
+      <div>Size check<b id="vCheck">-</b></div>
+    </div>
+    <p id="sizeNote" class="note" style="margin-top:14px"></p>
   </div>
 
   <div class="two">
+
     <div class="panel">
-      <h2>2. Character frequencies</h2>
+      <h2>
+        <span>3. Character frequencies</span>
+        <select class="sort-select" id="sortMode" onchange="renderFreq()">
+          <option value="freq">Sort: Frequency</option>
+          <option value="alpha">Sort: Alphabetical</option>
+        </select>
+      </h2>
       <div id="freqBars"><em>Run analysis to see data.</em></div>
     </div>
+
+   
     <div class="panel">
-      <h2>3. Huffman codes</h2>
-      <table>
-        <thead><tr><th>Char</th><th>Freq</th><th>Code</th><th>Bits</th></tr></thead>
-        <tbody id="codeTable"></tbody>
-      </table>
+      <h2>4. Huffman codes</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Char</th><th>Freq</th><th>Code</th><th>Bits</th></tr></thead>
+          <tbody id="codeTable"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
+
   <div class="panel">
-    <h2>4. Encoded bitstream (preview)</h2>
+    <div class="code-head">
+      <h2 style="margin:0;border:0;padding:0">5. Encoded bitstream (preview)</h2>
+      <button class="btn small" id="copyBtn" onclick="copyBits()">Copy</button>
+    </div>
     <code class="bits" id="bits">-</code>
   </div>
 
-  <div class="panel">
-    <h2>5. Decoded output</h2>
-    <code class="bits" id="decoded">-</code>
-  </div>
 
   <div class="panel">
-    <h2>6. Complexity analysis</h2>
-    <table>
-      <tr><th>Step</th><th>Time</th></tr>
-      <tr><td>Count frequencies</td><td>O(n)</td></tr>
-      <tr><td>Build tree (min-heap)</td><td>O(k log k)</td></tr>
-      <tr><td>Generate codes</td><td>O(k)</td></tr>
-      <tr><td>Encode</td><td>O(n)</td></tr>
-      <tr><td>Decode</td><td>O(n)</td></tr>
-      <tr><td><b>Overall</b></td><td><b>O(n + k log k)</b> time, <b>O(k)</b> extra space</td></tr>
-    </table>
-    <p id="timing" style="font-size:14px;color:#6b7785"></p>
+    <h2>6. Decoded output</h2>
+    <span class="match ok" id="matchBadge" style="display:none"></span>
+    <code class="bits decoded-out" id="decoded">-</code>
+  </div>
+
+
+  <div class="panel">
+    <h2>7. Complexity analysis</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Step</th><th>Time</th></tr>
+        <tr><td>Count frequencies</td><td>O(n)</td></tr>
+        <tr><td>Build tree (min-heap)</td><td>O(k log k)</td></tr>
+        <tr><td>Generate codes</td><td>O(k)</td></tr>
+        <tr><td>Encode</td><td>O(n)</td></tr>
+        <tr><td>Decode</td><td>O(n)</td></tr>
+        <tr><td><b>Overall</b></td><td><b>O(n + k log k)</b> time, <b>O(k)</b> extra space</td></tr>
+      </table>
+    </div>
+    <p id="timing" style="font-size:14px;color:var(--muted)"></p>
     <div class="note" id="verdict" style="margin-top:12px">Run analysis to see the verdict.</div>
   </div>
 
 </main>
 
 <script>
+
 class Node {
   constructor(ch, freq, left = null, right = null) {
     this.ch = ch; this.freq = freq; this.left = left; this.right = right;
   }
 }
 
-function popMin(list) {
-  let idx = 0;
-  for (let i = 1; i < list.length; i++) if (list[i].freq < list[idx].freq) idx = i;
-  return list.splice(idx, 1)[0];
+class MinHeap {
+  constructor() { this.a = []; }
+  push(node) {
+    const a = this.a;
+    a.push(node);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p].freq <= a[i].freq) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let s = i;
+        if (l < a.length && a[l].freq < a[s].freq) s = l;
+        if (r < a.length && a[r].freq < a[s].freq) s = r;
+        if (s === i) break;
+        [a[i], a[s]] = [a[s], a[i]];
+        i = s;
+      }
+    }
+    return top;
+  }
 }
 
 function buildTree(freq) {
-  let nodes = Object.entries(freq).map(([ch, f]) => new Node(ch, f));
-  if (nodes.length === 1) return new Node(null, nodes[0].freq, nodes[0]);
-  while (nodes.length > 1) {
-    const a = popMin(nodes), b = popMin(nodes);
-    nodes.push(new Node(null, a.freq + b.freq, a, b));
+  const heap = new MinHeap();
+  for (const [ch, f] of Object.entries(freq)) heap.push(new Node(ch, f));
+  while (heap.a.length > 1) {
+    const a = heap.pop(), b = heap.pop();
+    heap.push(new Node(null, a.freq + b.freq, a, b));
   }
-  return nodes[0];
+  return heap.a[0] || null;
 }
 
 function buildCodes(root) {
@@ -374,72 +538,327 @@ function encodeBits(text, codes) {
 }
 
 function decodeBits(bits, root, length) {
+  if (!root) return "";
   if (root.ch !== null) return root.ch.repeat(length);
-  if (root.left && root.left.ch !== null && !root.right) return root.left.ch.repeat(length);
-  let out = "", node = root;
+  let out = [], count = 0, node = root;
   for (const bit of bits) {
     node = bit === "0" ? node.left : node.right;
+    if (!node) break;
     if (node.ch !== null) {
-      out += node.ch; node = root;
-      if (out.length === length) break;
+      out.push(node.ch);
+      node = root;
+      if (++count === length) break;
     }
   }
-  return out;
+  return out.join("");
 }
+
+function writeVarint(value, out) {
+  while (value >= 128) {
+    out.push((value % 128) | 128);
+    value = Math.floor(value / 128);
+  }
+  out.push(value);
+}
+
+
+function buildHeader(freq, padding, length, order) {
+  const out = [72, 49]; // "H1"
+  writeVarint(length, out);
+  out.push(padding);
+  writeVarint(order.length, out);
+  const encoder = new TextEncoder();
+  for (const ch of order) {
+    writeVarint(freq[ch], out);
+    const bytes = encoder.encode(ch);
+    out.push(bytes.length, ...bytes);
+  }
+  return new Uint8Array(out);
+}
+
+
+function computeSizes(text, freq, freqOrder, bits) {
+  const utf8 = new TextEncoder();
+  const origBytes = utf8.encode(text).length;
+  const codeBits = bits.length;
+  const padding = (8 - (codeBits % 8)) % 8;
+  const packedBytes = Math.ceil((codeBits + padding) / 8);
+  const headerBytes = buildHeader(freq, padding, [...text].length, freqOrder).length;
+  const overheadBytes = 4 + headerBytes;             // 4-byte length field + header
+  const compBytes = overheadBytes + packedBytes;
+  return {
+    origBytes, codeBits, padding, packedBytes, headerBytes,
+    overheadBytes, compBytes,
+    saved: (1 - compBytes / origBytes) * 100,
+    ratio: origBytes / compBytes,
+    verified: origBytes === utf8.encode(text).length && compBytes === overheadBytes + packedBytes
+  };
+}
+
+
+let lastSizes = null;
+let freqEntries = [], freqMap = {}, freqOrderList = [];
+let lastBits = "";
+
+function fitCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 400;
+  const h = canvas.clientHeight || 280;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+
+function drawDonut(s) {
+  const { ctx, w, h } = fitCanvas(document.getElementById("donut"));
+  const parts = [
+    { label: "Encoded data", value: s.packedBytes, color: "#3a6f8f" },
+    { label: "Header", value: 4 + s.headerBytes - 4, color: "#e0a43a" },
+    { label: "Length field", value: 4, color: "#8e6bd1" },
+  ];
+  const total = parts.reduce((a, p) => a + p.value, 0);
+  const cx = w / 2, cy = h / 2 - 8;
+  const R = Math.min(w, h) * 0.36, r = R * 0.6;
+  let start = -Math.PI / 2;
+
+  parts.forEach(p => {
+    const angle = (p.value / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(start) * r, cy + Math.sin(start) * r);
+    ctx.arc(cx, cy, R, start, start + angle);
+    ctx.arc(cx, cy, r, start + angle, start, true);
+    ctx.closePath();
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = "rgba(0,0,0,0.15)";
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    start += angle;
+  });
+  ctx.shadowBlur = 0;
+
+  const pct = ((s.compBytes / s.origBytes) * 100).toFixed(1);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = cssVar("--dark");
+  ctx.font = "bold 22px 'Segoe UI', Arial";
+  ctx.fillText(s.compBytes + " B", cx, cy - 6);
+  ctx.fillStyle = cssVar("--muted");
+  ctx.font = "13px 'Segoe UI', Arial";
+  ctx.fillText(pct + "% of original", cx, cy + 14);
+
+  ctx.font = "12px 'Segoe UI', Arial";
+  ctx.fillStyle = cssVar("--muted");
+  ctx.fillText(`Total: ${total} B`, cx, h - 8);
+}
+
+function drawSizeBars(s) {
+  const { ctx, w, h } = fitCanvas(document.getElementById("sizeGraph"));
+  const rows = [
+    { label: "Original", value: s.origBytes, color: "#6b7785" },
+    { label: "Encoded", value: s.packedBytes, color: "#3a6f8f" },
+    { label: "Header+len", value: s.overheadBytes, color: "#e0a43a" },
+    { label: "Compressed", value: s.compBytes, color: "#2e9e6a" },
+  ];
+  const left = 96, right = 96, top = 18, bottom = 22;
+  const plotW = Math.max(60, w - left - right);
+  const rowH = (h - top - bottom) / rows.length;
+  const axisMax = Math.max(...rows.map(r => r.value)) * 1.1;
+
+  ctx.font = "12px 'Segoe UI', Arial";
+  rows.forEach((row, i) => {
+    const y = top + rowH * i + rowH / 2;
+    const barH = Math.min(26, rowH * 0.6);
+    const bw = (row.value / axisMax) * plotW;
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = cssVar("--text");
+    ctx.fillText(row.label, left - 10, y);
+
+    // rounded bar with gradient
+    const g = ctx.createLinearGradient(left, 0, left + bw, 0);
+    g.addColorStop(0, row.color);
+    g.addColorStop(1, shade(row.color, 25));
+    ctx.fillStyle = g;
+    roundRect(ctx, left, y - barH / 2, Math.max(bw, 4), barH, 6);
+    ctx.fill();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = cssVar("--text");
+    ctx.font = "bold 12px 'Segoe UI', Arial";
+    ctx.fillText(`${row.value.toLocaleString()} B`, left + bw + 8, y);
+    ctx.font = "12px 'Segoe UI', Arial";
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const clamp = v => Math.max(0, Math.min(255, v));
+  const r = clamp((n >> 16) + amt), g = clamp(((n >> 8) & 255) + amt), b = clamp((n & 255) + amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+function redrawCharts() {
+  if (!lastSizes) return;
+  drawDonut(lastSizes);
+  drawSizeBars(lastSizes);
+}
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(redrawCharts, 120);
+});
+
+
+function displayChar(ch) {
+  if (ch === " ") return "␣";
+  if (ch === "\r") return "\\r";
+  if (ch === "\n") return "\\n";
+  if (ch === "\t") return "\\t";
+  return ch;
+}
+
+function renderFreq() {
+  if (!freqEntries.length) return;
+  const mode = document.getElementById("sortMode").value;
+  const entries = [...freqEntries].sort((a, b) =>
+    mode === "alpha" ? (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) : b[1] - a[1]
+  );
+  const max = Math.max(...entries.map(e => e[1]));
+  document.getElementById("freqBars").innerHTML = entries.map(([ch, n]) =>
+    `<div class="bar-row">
+       <span class="bar-label">${escapeHtml(displayChar(ch))}</span>
+       <div class="bar" style="width:${(n / max) * 70}%"></div>
+       <span>${n}</span>
+     </div>`).join("");
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 
 function run() {
   const text = document.getElementById("input").value;
   if (!text) { alert("Enter some text first."); return; }
 
   const t0 = performance.now();
-
+  const chars = [...text];
   const freq = {};
-  for (const c of text) freq[c] = (freq[c] || 0) + 1;
+  const freqOrder = [];
+  for (const c of chars) {
+    if (!Object.prototype.hasOwnProperty.call(freq, c)) freqOrder.push(c);
+    freq[c] = (freq[c] || 0) + 1;
+  }
 
   const root = buildTree(freq);
   const codes = buildCodes(root);
-
-  const bits = encodeBits(text, codes);
+  const bits = encodeBits(chars, codes);
   const t1 = performance.now();
 
-  const decoded = decodeBits(bits, root, text.length);
+  const decoded = decodeBits(bits, root, chars.length);
   const t2 = performance.now();
+  const ok = decoded === text;
 
-  const origBytes = new TextEncoder().encode(text).length;
-  const packedBytes = Math.ceil(bits.length / 8);
-  const headerBytes = JSON.stringify({ freq, padding: 0, length: text.length }).length;
-  const compBytes = packedBytes + headerBytes + 4;
-  const saved = (1 - compBytes / origBytes) * 100;
+  const s = computeSizes(text, freq, freqOrder, bits);
+  lastSizes = s;
+  lastBits = bits;
+  freqMap = freq;
+  freqOrderList = freqOrder;
+  freqEntries = Object.entries(freq);
 
-  document.getElementById("origSize").textContent = origBytes + " B";
-  document.getElementById("compSize").textContent = compBytes + " B";
-  document.getElementById("saved").textContent = saved.toFixed(1) + "%";
-  document.getElementById("check").textContent = decoded === text ? "✔ Pass" : "✘ Fail";
 
-  const max = Math.max(...Object.values(freq));
-  const entries = Object.entries(freq).sort((a, b) => b[1] - a[1]);
-  document.getElementById("freqBars").innerHTML = entries.map(([ch, n]) => {
-    const label = ch === " " ? "␣" : ch === "\n" ? "\\n" : ch;
-    return `<div class="bar-row"><span class="bar-label">${label}</span>
-      <div class="bar" style="width:${(n / max) * 70}%"></div><span>${n}</span></div>`;
-  }).join("");
+  document.getElementById("origSize").textContent = s.origBytes + " B";
+  document.getElementById("compSize").textContent = s.compBytes + " B";
+  document.getElementById("saved").textContent = s.saved.toFixed(1) + "%";
+  document.getElementById("ratio").textContent = s.ratio.toFixed(2) + " : 1";
+  const checkEl = document.getElementById("check");
+  checkEl.textContent = ok ? "✔ Pass" : "✘ Fail";
+  checkEl.style.color = ok ? "var(--success)" : "#d9534f";
 
-  document.getElementById("codeTable").innerHTML = entries.map(([ch, n]) => {
-    const label = ch === " " ? "␣" : ch === "\n" ? "\\n" : ch;
-    return `<tr><td><code>${label}</code></td><td>${n}</td>
-      <td><code>${codes[ch]}</code></td><td>${codes[ch].length}</td></tr>`;
-  }).join("");
+
+  document.getElementById("vOrig").textContent = s.origBytes + " B";
+  document.getElementById("vComp").textContent = s.compBytes + " B";
+  document.getElementById("vCheck").textContent = s.verified ? "✔ Consistent" : "✘ Mismatch";
+
+  document.getElementById("sizeNote").textContent =
+    `Compressed file = 4-byte length field + ${s.headerBytes} B compact header (${(s.headerBytes * 8).toLocaleString()} bits) + `
+    + `${s.packedBytes} B encoded data (${s.codeBits.toLocaleString()} code bits + ${s.padding} padding bits).`;
+
+  redrawCharts();
+
+  renderFreq();
+  document.getElementById("codeTable").innerHTML = freqEntries
+    .sort((a, b) => b[1] - a[1])
+    .map(([ch, n]) => `<tr><td><code>${escapeHtml(displayChar(ch))}</code></td><td>${n}</td>
+      <td><code>${codes[ch]}</code></td><td>${codes[ch].length}</td></tr>`).join("");
+
 
   document.getElementById("bits").textContent = bits.slice(0, 800) + (bits.length > 800 ? "…" : "");
   document.getElementById("decoded").textContent = decoded;
 
-  document.getElementById("timing").textContent =
-    `Encode: ${(t1 - t0).toFixed(3)} ms · Decode: ${(t2 - t1).toFixed(3)} ms · n = ${text.length}, k = ${entries.length}`;
+  const badge = document.getElementById("matchBadge");
+  badge.style.display = "inline-flex";
+  badge.className = "match " + (ok ? "ok" : "bad");
+  badge.textContent = ok ? "✔ Matches original input" : "✘ Does not match original";
 
-  document.getElementById("verdict").innerHTML = saved > 0
-    ? `✅ The compressed file is <b>${saved.toFixed(1)}% smaller</b>. Compression works best on long text with repeated letters.`
+  document.getElementById("timing").textContent =
+    `Encode: ${(t1 - t0).toFixed(3)} ms · Decode: ${(t2 - t1).toFixed(3)} ms · n = ${chars.length}, k = ${freqEntries.length}`;
+
+  document.getElementById("verdict").innerHTML = s.saved > 0
+    ? `✅ The compressed file is <b>${s.saved.toFixed(1)}% smaller</b> (ratio ${s.ratio.toFixed(2)} : 1). Compression works best on long text with repeated letters.`
     : `⚠️ The file did not shrink. Huffman coding needs enough text (the header costs bytes) — try a longer file.`;
 }
+
+
+function copyBits() {
+  if (!lastBits) return;
+  const btn = document.getElementById("copyBtn");
+  const done = () => {
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1500);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(lastBits).then(done);
+  else {
+    const ta = document.createElement("textarea");
+    ta.value = lastBits; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); done();
+  }
+}
+
+
+function toggleTheme() {
+  const dark = document.body.classList.toggle("dark");
+  document.getElementById("themeBtn").textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
+  localStorage.setItem("huffTheme", dark ? "dark" : "light");
+  redrawCharts();
+}
+
+(function initTheme() {
+  if (localStorage.getItem("huffTheme") === "dark") {
+    document.body.classList.add("dark");
+    document.getElementById("themeBtn").textContent = "☀️ Light mode";
+  }
+})();
 
 function loadFile() { document.getElementById("file").click(); }
 function readFile(e) {
