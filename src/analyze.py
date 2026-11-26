@@ -1,8 +1,18 @@
-import sys, os, time
-from huffman import encode, decode, build_tree, frequency_table
+import sys
+import os
+import time
+
+from huffman import build_header, decode, encode, frequency_table, saving_percent
+from main import save_chart
+
+if len(sys.argv) != 2:
+    print("Usage: python src/analyze.py <input file>")
+    raise SystemExit(1)
 
 path = sys.argv[1]
-text = open(path, encoding="utf-8").read()
+with open(path, "rb") as f:
+    raw = f.read()
+text = raw.decode("utf-8")
 
 t0 = time.perf_counter()
 packed, padding, codes, root, length = encode(text)
@@ -26,9 +36,24 @@ print(f"Encode time : {(t1 - t0)*1000:.3f} ms")
 print(f"Decode time : {(t2 - t1)*1000:.3f} ms")
 print(f"Round-trip correct: {decoded == text}\n")
 
-orig = len(text.encode("utf-8"))
-comp = len(packed)
-print("=== Size comparison (payload only) ===")
-print(f"Original : {orig} bytes")
-print(f"Compressed: {comp} bytes")
-print(f"Saved    : {(1 - comp/orig)*100:.2f}%")
+
+orig_bytes = len(raw)
+payload_bytes = len(packed)
+header = build_header(frequency_table(text), padding, length)
+overhead_bytes = len(header) + 4
+total_bytes = overhead_bytes + payload_bytes
+code_bits = payload_bytes * 8 - padding
+saved = saving_percent(orig_bytes, total_bytes)
+saved_payload = saving_percent(orig_bytes, payload_bytes)
+
+print("=== Size comparison ===")
+print(f"Original          : {orig_bytes} bytes ({orig_bytes * 8} bits)")
+print(f"Encoded data      : {payload_bytes} bytes ({payload_bytes * 8} bits)"
+      f" = {code_bits} code bits + {padding} padding bits")
+print(f"Header + length   : {overhead_bytes} bytes ({overhead_bytes * 8} bits)")
+print(f"Compressed file   : {total_bytes} bytes ({total_bytes * 8} bits)")
+print(f"Saved             : {saved:.2f}%")
+print(f"Saved (payload only): {saved_payload:.2f}%")
+
+png = save_chart(orig_bytes, total_bytes, "out/analyze_chart.png")
+print(f"\nChart saved to {png}")
