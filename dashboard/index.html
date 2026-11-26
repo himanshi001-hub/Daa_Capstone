@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Huffman Compression Dashboard</title>
+<style>
+    :root {
+    --primary: #3a6f8f;
+    --primary-dark: #2d5a75;
+    --accent: #e0a43a;
+    --dark: #1d2733;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1d2733;
+    --muted: #6b7785;
+    --border: #dfe6ee;
+    --radius: 12px;
+    --shadow: 0 4px 14px rgba(29, 39, 51, 0.08);
+    --shadow-hover: 0 8px 24px rgba(29, 39, 51, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    }
+
+    
+    header {
+    background: linear-gradient(135deg, var(--dark) 0%, #2c3e50 60%, var(--primary) 100%);
+    color: #fff;
+    padding: 28px 32px;
+    border-bottom: 5px solid var(--accent);
+    box-shadow: var(--shadow);
+    }
+    header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    }
+    header p {
+    margin: 6px 0 0;
+    color: #c9d4de;
+    font-size: 14px;
+    }
+
+    
+    main {
+    padding: 28px 32px;
+    display: grid;
+    gap: 22px;
+    max-width: 1400px;
+    margin: 0 auto;
+    }
+
+    
+    .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: box-shadow 0.25s ease;
+    }
+    .panel:hover { box-shadow: var(--shadow-hover); }
+
+    .panel h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dark);
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--bg);
+    }
+
+    
+    textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: #fafcfe;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(58, 111, 143, 0.15);
+    }
+
+    
+    button {
+    margin-top: 12px;
+    margin-right: 8px;
+    padding: 11px 24px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(58, 111, 143, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s;
+    }
+    button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(58, 111, 143, 0.35);
+    }
+    button:active { transform: translateY(0); }
+
+    
+    button[style] {
+    background: linear-gradient(135deg, #8a96a3, #6b7785) !important;
+    box-shadow: 0 3px 8px rgba(107, 119, 133, 0.3);
+    }
+
+    
+    .cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    }
+    .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    }
+    .card:nth-child(3) { border-top-color: #2e9e6a; }  
+    .card:nth-child(4) { border-top-color: var(--accent); }
+    .card small {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+    }
+    .card .val {
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 8px;
+    color: var(--dark);
+    font-variant-numeric: tabular-nums;
+    }
+
+    
+    .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    }
+
+    
+    .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+    font-size: 14px;
+    }
+    .bar-label {
+    width: 52px;
+    text-align: center;
+    font-family: Consolas, "Courier New", monospace;
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 3px 0;
+    font-weight: 600;
+    flex-shrink: 0;
+    }
+    .bar {
+    height: 18px;
+    background: linear-gradient(90deg, var(--primary), #5b9bc0);
+    border-radius: 4px;
+    min-width: 4px;
+    transition: width 0.5s ease;
+    }
+    .bar-row span:last-child {
+    color: var(--muted);
+    font-weight: 600;
+    min-width: 30px;
+    }
+
+    
+    table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    }
+    th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    }
+    th {
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    background: #f7f9fb;
+    }
+    tbody tr:hover { background: #f5f9fc; }
+    td code {
+    background: #eef4f9;
+    color: var(--primary-dark);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    }
+
+    
+    code.bits {
+    display: block;
+    word-break: break-all;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    background: #0f1b26;
+    color: #7ee2a8;
+    padding: 16px;
+    border-radius: 8px;
+    max-height: 160px;
+    overflow: auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    }
+
+    
+    .note {
+    background: linear-gradient(90deg, #fff7e3, #fffdf6);
+    border-left: 5px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    }
+
+    
+    @media (max-width: 1000px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 800px) {
+    .two { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+    main { padding: 18px 14px; }
+    header { padding: 22px 18px; }
+    header h1 { font-size: 22px; }
+    .cards { grid-template-columns: 1fr; }
+    .card .val { font-size: 24px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Huffman File Compression</h1>
+  <p>Frequency analysis → Huffman tree → binary codes → encode → decode</p>
+</header>
+
+<main>
+
+  <div class="panel">
+    <h2>1. Input text</h2>
+    <textarea id="input">Huffman coding assigns shorter binary codes to frequent characters and longer codes to rare characters. This makes the overall file smaller.</textarea>
+    <button onclick="run()">Compress & Analyse</button>
+    <button onclick="loadFile()" style="background:#6b7785">Load .txt file</button>
+    <input type="file" id="file" accept=".txt" style="display:none" onchange="readFile(event)">
+  </div>
+
+  <div class="cards">
+    <div class="card"><small>Original size</small><div class="val" id="origSize">-</div></div>
+    <div class="card"><small>Compressed size</small><div class="val" id="compSize">-</div></div>
+    <div class="card"><small>Space saved</small><div class="val" id="saved">-</div></div>
+    <div class="card"><small>Round-trip check</small><div class="val" id="check">-</div></div>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>2. Character frequencies</h2>
+      <div id="freqBars"><em>Run analysis to see data.</em></div>
+    </div>
+    <div class="panel">
+      <h2>3. Huffman codes</h2>
+      <table>
+        <thead><tr><th>Char</th><th>Freq</th><th>Code</th><th>Bits</th></tr></thead>
+        <tbody id="codeTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Encoded bitstream (preview)</h2>
+    <code class="bits" id="bits">-</code>
+  </div>
+
+  <div class="panel">
+    <h2>5. Decoded output</h2>
+    <code class="bits" id="decoded">-</code>
+  </div>
+
+  <div class="panel">
+    <h2>6. Complexity analysis</h2>
+    <table>
+      <tr><th>Step</th><th>Time</th></tr>
+      <tr><td>Count frequencies</td><td>O(n)</td></tr>
+      <tr><td>Build tree (min-heap)</td><td>O(k log k)</td></tr>
+      <tr><td>Generate codes</td><td>O(k)</td></tr>
+      <tr><td>Encode</td><td>O(n)</td></tr>
+      <tr><td>Decode</td><td>O(n)</td></tr>
+      <tr><td><b>Overall</b></td><td><b>O(n + k log k)</b> time, <b>O(k)</b> extra space</td></tr>
+    </table>
+    <p id="timing" style="font-size:14px;color:#6b7785"></p>
+    <div class="note" id="verdict" style="margin-top:12px">Run analysis to see the verdict.</div>
+  </div>
+
+</main>
+
+<script>
+class Node {
+  constructor(ch, freq, left = null, right = null) {
+    this.ch = ch; this.freq = freq; this.left = left; this.right = right;
+  }
+}
+
+function popMin(list) {
+  let idx = 0;
+  for (let i = 1; i < list.length; i++) if (list[i].freq < list[idx].freq) idx = i;
+  return list.splice(idx, 1)[0];
+}
+
+function buildTree(freq) {
+  let nodes = Object.entries(freq).map(([ch, f]) => new Node(ch, f));
+  if (nodes.length === 1) return new Node(null, nodes[0].freq, nodes[0]);
+  while (nodes.length > 1) {
+    const a = popMin(nodes), b = popMin(nodes);
+    nodes.push(new Node(null, a.freq + b.freq, a, b));
+  }
+  return nodes[0];
+}
+
+function buildCodes(root) {
+  const codes = {};
+  (function walk(node, path) {
+    if (!node) return;
+    if (node.ch !== null) { codes[node.ch] = path || "0"; return; }
+    walk(node.left, path + "0");
+    walk(node.right, path + "1");
+  })(root, "");
+  return codes;
+}
+
+function encodeBits(text, codes) {
+  return [...text].map(c => codes[c]).join("");
+}
+
+function decodeBits(bits, root, length) {
+  if (root.ch !== null) return root.ch.repeat(length);
+  if (root.left && root.left.ch !== null && !root.right) return root.left.ch.repeat(length);
+  let out = "", node = root;
+  for (const bit of bits) {
+    node = bit === "0" ? node.left : node.right;
+    if (node.ch !== null) {
+      out += node.ch; node = root;
+      if (out.length === length) break;
+    }
+  }
+  return out;
+}
+
+function run() {
+  const text = document.getElementById("input").value;
+  if (!text) { alert("Enter some text first."); return; }
+
+  const t0 = performance.now();
+
+  const freq = {};
+  for (const c of text) freq[c] = (freq[c] || 0) + 1;
+
+  const root = buildTree(freq);
+  const codes = buildCodes(root);
+
+  const bits = encodeBits(text, codes);
+  const t1 = performance.now();
+
+  const decoded = decodeBits(bits, root, text.length);
+  const t2 = performance.now();
+
+  const origBytes = new TextEncoder().encode(text).length;
+  const packedBytes = Math.ceil(bits.length / 8);
+  const headerBytes = JSON.stringify({ freq, padding: 0, length: text.length }).length;
+  const compBytes = packedBytes + headerBytes + 4;
+  const saved = (1 - compBytes / origBytes) * 100;
+
+  document.getElementById("origSize").textContent = origBytes + " B";
+  document.getElementById("compSize").textContent = compBytes + " B";
+  document.getElementById("saved").textContent = saved.toFixed(1) + "%";
+  document.getElementById("check").textContent = decoded === text ? "✔ Pass" : "✘ Fail";
+
+  const max = Math.max(...Object.values(freq));
+  const entries = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+  document.getElementById("freqBars").innerHTML = entries.map(([ch, n]) => {
+    const label = ch === " " ? "␣" : ch === "\n" ? "\\n" : ch;
+    return `<div class="bar-row"><span class="bar-label">${label}</span>
+      <div class="bar" style="width:${(n / max) * 70}%"></div><span>${n}</span></div>`;
+  }).join("");
+
+  document.getElementById("codeTable").innerHTML = entries.map(([ch, n]) => {
+    const label = ch === " " ? "␣" : ch === "\n" ? "\\n" : ch;
+    return `<tr><td><code>${label}</code></td><td>${n}</td>
+      <td><code>${codes[ch]}</code></td><td>${codes[ch].length}</td></tr>`;
+  }).join("");
+
+  document.getElementById("bits").textContent = bits.slice(0, 800) + (bits.length > 800 ? "…" : "");
+  document.getElementById("decoded").textContent = decoded;
+
+  document.getElementById("timing").textContent =
+    `Encode: ${(t1 - t0).toFixed(3)} ms · Decode: ${(t2 - t1).toFixed(3)} ms · n = ${text.length}, k = ${entries.length}`;
+
+  document.getElementById("verdict").innerHTML = saved > 0
+    ? `✅ The compressed file is <b>${saved.toFixed(1)}% smaller</b>. Compression works best on long text with repeated letters.`
+    : `⚠️ The file did not shrink. Huffman coding needs enough text (the header costs bytes) — try a longer file.`;
+}
+
+function loadFile() { document.getElementById("file").click(); }
+function readFile(e) {
+  const reader = new FileReader();
+  reader.onload = () => { document.getElementById("input").value = reader.result; run(); };
+  reader.readAsText(e.target.files[0]);
+}
+
+run();
+</script>
+</body>
+</html>

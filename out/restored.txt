@@ -1,0 +1,5 @@
+Huffman coding is a lossless data compression algorithm. It assigns shorter binary codes to characters that appear frequently and longer binary codes to characters that appear rarely. As a result, the total number of bits needed to store the file is reduced.
+
+This technique was developed by David A. Huffman in 1952 while he was a graduate student at MIT. Today it is widely used in file formats such as ZIP, GZIP, and JPEG, and it forms the basis of many modern compression tools.
+
+Compression works best on text that has repeated characters, such as English sentences, source code, and log files. Random data usually does not compress well.
